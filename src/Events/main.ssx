@@ -1,0 +1,7 @@
+import "./Registration.ssx" as { Register };
+import "./SendMessage.ssx" as { SendMessage, SendRichMessage };
+export {
+    Register,
+    SendMessage,
+    SendRichMessage
+};

@@ -1,0 +1,75 @@
+struct GetUpdatesParameters { offset: Int64, timeout: Int64 }
+struct SendMessageParameters { chat_id: String, text: String }
+struct SendPhotoParameters { chat_id: String, photo: String, caption: String }
+struct EditMessageTextParameters { chat_id: String, message_id: Int64, text: String }
+struct AnswerCallbackQueryParameters { callback_query_id: String, text: String }
+struct SetWebhookParameters { url: String }
+
+fn ApiCall(token: String, method: String, parametersJson: String) {
+    let response = fetch("https://api.telegram.org/bot" + token + "/" + method, "POST", parametersJson, "application/json");
+    return "{\"status\":" + response.status.toString() + ",\"httpOk\":" + response.ok.toString() + ",\"body\":" + stringify(response.body) + "}";
+}
+
+fn ApiIsOk(response: String) {
+    return jsonGet(jsonGet(response, "body"), "ok") == "true";
+}
+
+fn ApiResult(response: String) {
+    return jsonGet(jsonGet(response, "body"), "result");
+}
+
+fn ApiDescription(response: String) {
+    let body = jsonGet(response, "body");
+    if (jsonHas(body, "description")) {
+        return jsonGet(body, "description");
+    }
+    return "";
+}
+
+fn ApiHttpStatus(response: String) {
+    return parseInt(jsonGet(response, "status"));
+}
+
+fn ApiHttpOk(response: String) {
+    return jsonGet(response, "httpOk") == "true";
+}
+
+fn GetMe(token: String) {
+    return ApiCall(token, "getMe", "{}");
+}
+
+fn GetUpdates(token: String, offset: Int64, timeout: Int64) {
+    let parameters = GetUpdatesParameters { offset: offset, timeout: timeout };
+    return ApiCall(token, "getUpdates", stringify(parameters));
+}
+
+fn SendMessage(token: String, chatId: String, text: String) {
+    let parameters = SendMessageParameters { chat_id: chatId, text: text };
+    return ApiCall(token, "sendMessage", stringify(parameters));
+}
+
+fn SendPhoto(token: String, chatId: String, photo: String, caption: String) {
+    let parameters = SendPhotoParameters { chat_id: chatId, photo: photo, caption: caption };
+    return ApiCall(token, "sendPhoto", stringify(parameters));
+}
+
+fn EditMessageText(token: String, chatId: String, messageId: Int64, text: String) {
+    let parameters = EditMessageTextParameters { chat_id: chatId, message_id: messageId, text: text };
+    return ApiCall(token, "editMessageText", stringify(parameters));
+}
+
+fn AnswerCallbackQuery(token: String, callbackQueryId: String, text: String) {
+    let parameters = AnswerCallbackQueryParameters { callback_query_id: callbackQueryId, text: text };
+    return ApiCall(token, "answerCallbackQuery", stringify(parameters));
+}
+
+fn SetWebhook(token: String, url: String) {
+    let parameters = SetWebhookParameters { url: url };
+    return ApiCall(token, "setWebhook", stringify(parameters));
+}
+
+fn DeleteWebhook(token: String) {
+    return ApiCall(token, "deleteWebhook", "{}");
+}
+
+export { ApiCall, ApiIsOk, ApiResult, ApiDescription, ApiHttpStatus, ApiHttpOk, GetMe, GetUpdates, SendMessage, SendPhoto, EditMessageText, AnswerCallbackQuery, SetWebhook, DeleteWebhook };
